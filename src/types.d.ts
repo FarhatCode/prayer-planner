@@ -14,6 +14,7 @@ declare global {
       buildSchedule(date?: string): Promise<DayPlan>;
       getPlan(): Promise<DayPlan | null>;
       registerAlarms(): Promise<RegisterResult>;
+      clearAlarms(): Promise<void>;
       listAlarms(): Promise<string[]>;
       testAlarm(): Promise<void>;
       getAlarmUrl(): Promise<string>;

@@ -12,6 +12,7 @@ const api = {
   buildSchedule: (date?: string) => ipcRenderer.invoke('schedule:build', date),
   getPlan: () => ipcRenderer.invoke('plan:get'),
   registerAlarms: () => ipcRenderer.invoke('alarms:register'),
+  clearAlarms: () => ipcRenderer.invoke('alarms:clear'),
   listAlarms: () => ipcRenderer.invoke('alarms:list'),
   testAlarm: () => ipcRenderer.invoke('alarm:test'),
   getAlarmUrl: () => ipcRenderer.invoke('alarm:url')

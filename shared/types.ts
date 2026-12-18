@@ -84,6 +84,7 @@ export interface Settings {
   volume: number; // 0..1
   closeToTray: boolean;
   useTaskScheduler: boolean;
+  alarmsEnabled: boolean; // false = будильники принудительно убраны кнопкой «Убрать все будильники»
   autoLaunch: boolean;
   qaylulah: Qaylulah;
 }
@@ -194,6 +195,7 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: 1,
   closeToTray: true,
   useTaskScheduler: true,
+  alarmsEnabled: true,
   autoLaunch: true,
   qaylulah: { enabled: false, minutes: 45, start: '' }
 };

@@ -177,6 +177,7 @@ export default function Schedule({ state, setBusy }: Props) {
   const [err, setErr] = useState('');
   const [reg, setReg] = useState<RegisterResult | null>(null);
   const [soundMsg, setSoundMsg] = useState('');
+  const [alarmsCleared, setAlarmsCleared] = useState(!state.settings.alarmsEnabled);
 
   const pt = state.prayer?.prayers ?? null;
 
@@ -256,6 +257,21 @@ export default function Schedule({ state, setBusy }: Props) {
     setErr('');
     try {
       setReg(await window.api.registerAlarms());
+      setAlarmsCleared(false);
+    } catch (e) {
+      setErr(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function clearAlarms(): Promise<void> {
+    setBusy(true);
+    setErr('');
+    try {
+      await window.api.clearAlarms();
+      setReg(null);
+      setAlarmsCleared(true);
     } catch (e) {
       setErr(String(e));
     } finally {
@@ -321,7 +337,13 @@ export default function Schedule({ state, setBusy }: Props) {
             <button className="btn ghost" onClick={() => void soundTest()}>
               Проверить звук
             </button>
+            <button className="btn ghost" onClick={() => void clearAlarms()}>
+              Убрать все будильники
+            </button>
             {soundMsg && <span className="hint">{soundMsg}</span>}
+            {alarmsCleared && (
+              <span className="hint">Будильники убраны. Вернуть — «Зарегистрировать будильники».</span>
+            )}
           </div>
         </div>
       </div>

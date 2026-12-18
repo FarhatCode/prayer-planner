@@ -9,7 +9,7 @@ import { fetchPrayerTimes, searchCities, type CacheStore } from '../src/lib/pray
 import { buildDayPlan } from '../src/lib/scheduler';
 import { AlarmEngine } from './alarmEngine';
 import { storage, todayStr } from './storage';
-import { listTaskNames, registerDayTasks, type LaunchInfo } from './taskScheduler';
+import { clearTasks, listTaskNames, registerDayTasks, type LaunchInfo } from './taskScheduler';
 
 app.setAppUserModelId('com.moyden.app');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -30,6 +30,7 @@ let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let quitting = false;
 const alarmWindows = new Set<BrowserWindow>();
+let autoRegisterKey: string | null = null;
 
 let lastNet: { cityId: number; date: string } | null = null;
 
@@ -99,12 +100,16 @@ function positionAlarm(win: BrowserWindow): void {
   win.setPosition(wa.x + wa.width - w - 16, wa.y + wa.height - h - 16);
 }
 
-function openAlarm(payload: AlarmPayload): void {
-  // Не держим несколько звонящих окон одновременно: звук с `loop` в старых
-  // окнах продолжал бы играть, пока их не закроют. Новый звонок гасит прежний.
+function closeAlarmWindows(): void {
   for (const w of alarmWindows) {
     if (!w.isDestroyed()) w.destroy();
   }
+}
+
+function openAlarm(payload: AlarmPayload): void {
+  // Не держим несколько звонящих окон одновременно: звук с `loop` в старых
+  // окнах продолжал бы играть, пока их не закроют. Новый звонок гасит прежний.
+  closeAlarmWindows();
   const data = Buffer.from(
     JSON.stringify({ ...payload, volume: storage.settings().volume }),
     'utf8'
@@ -429,8 +434,18 @@ function setupIpc(): void {
 
   ipcMain.handle('plan:get', () => storage.todayPlan());
 
+  ipcMain.handle('alarms:clear', () => {
+    // Полностью выключаем будильники: задачи Windows, трей-движок и авто-перерегистрацию.
+    clearTasks();
+    storage.setSettings({ alarmsEnabled: false });
+    engine.reset();
+    closeAlarmWindows();
+    autoRegisterKey = null;
+  });
+
   ipcMain.handle('alarms:register', async (): Promise<RegisterResult> => {
-    const settings = storage.settings();
+    const settings = storage.setSettings({ alarmsEnabled: true });
+    autoRegisterKey = null;
     const plan = storage.todayPlan();
     if (!plan) throw new Error('Сначала постройте расписание на сегодня.');
     if (settings.useTaskScheduler) {
@@ -497,18 +512,17 @@ if (!gotLock) {
     if (cli) openAlarm(cli);
     else createMainWindow();
 
-    let lastAuto: string | null = null;
     const autoRegister = async (): Promise<void> => {
       try {
         const s = storage.settings();
-        if (!s.useTaskScheduler) return;
+        if (!s.useTaskScheduler || !s.alarmsEnabled) return;
         let plan = storage.todayPlan();
         if (!plan) plan = await ensureTodayPlan();
         if (!plan) return;
         const sig = plan.entries.map((e) => `${e.time}|${e.type}|${e.title}`).join('~');
         const key = `${plan.date}|${launchInfo().exe}|${sig}`;
-        if (key === lastAuto) return;
-        lastAuto = key;
+        if (key === autoRegisterKey) return;
+        autoRegisterKey = key;
         const r = registerDayTasks(plan, launchInfo());
         console.log(`[авто] задачи на ${plan.date} зарегистрированы: ${r.registered} (exe: ${launchInfo().exe})`);
       } catch (e) {

@@ -30,6 +30,7 @@ export class AlarmEngine {
   private tick(): void {
     try {
       const settings = this.opts.getSettings();
+      if (!settings.alarmsEnabled) return; // будильники принудительно убраны
       if (settings.useTaskScheduler) return; // alarm source is Windows Task Scheduler
       const d = new Date();
       const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

@@ -54,6 +54,7 @@ export const storage = {
       volume: Number(raw.volume ?? defaults.volume),
       closeToTray: typeof raw.closeToTray === 'boolean' ? raw.closeToTray : defaults.closeToTray,
       useTaskScheduler: typeof raw.useTaskScheduler === 'boolean' ? raw.useTaskScheduler : defaults.useTaskScheduler,
+      alarmsEnabled: typeof raw.alarmsEnabled === 'boolean' ? raw.alarmsEnabled : defaults.alarmsEnabled,
       autoLaunch: typeof raw.autoLaunch === 'boolean' ? raw.autoLaunch : defaults.autoLaunch,
       qaylulah: normQaylulah(raw.qaylulah, defaults.qaylulah)
     };
@@ -70,6 +71,7 @@ export const storage = {
       volume: Number(patch.volume ?? base.volume),
       closeToTray: typeof patch.closeToTray === 'boolean' ? patch.closeToTray : base.closeToTray,
       useTaskScheduler: typeof patch.useTaskScheduler === 'boolean' ? patch.useTaskScheduler : base.useTaskScheduler,
+      alarmsEnabled: typeof patch.alarmsEnabled === 'boolean' ? patch.alarmsEnabled : base.alarmsEnabled,
       autoLaunch: typeof patch.autoLaunch === 'boolean' ? patch.autoLaunch : base.autoLaunch,
       qaylulah: normQaylulah(patch.qaylulah, base.qaylulah)
     };
