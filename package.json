@@ -1,7 +1,7 @@
 {
   "name": "prayer-planner",
   "productName": "Мой день",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Personal daily planner built around prayer times with loud slot alarms (Windows).",
   "license": "MIT",
